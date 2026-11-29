@@ -1,0 +1,70 @@
+name: Commit
+
+# Branch pipeline: every push to a branch other than master, and pull requests
+# from forks. Checks only; nothing is published or tagged. Merges to master run
+# release.yml.
+#
+# A pull request from a branch in this repository is checked by the push run for
+# the same commit, so it is not run twice; the pull_request trigger exists for
+# forks, which push nowhere here.
+on:
+    push:
+        branches-ignore:
+            - master
+    pull_request:
+        branches:
+            - master
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    Checks:
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Shellcheck
+              run: shellcheck -S warning phirepass-daemon-ha/rootfs/app/run.sh
+            - name: Add-on metadata parses
+              run: |
+                  python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' \
+                    repository.yaml phirepass-daemon-ha/config.yaml
+
+    # Home Assistant builds this image on the device, so aarch64 hosts need the
+    # arm64 variant of every FROM. Building both platforms is what catches a
+    # bumped tag that exists for amd64 only ("no match for platform in manifest").
+    Image:
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+        runs-on: ubuntu-latest
+        needs: Checks
+        steps:
+            - uses: actions/checkout@v7
+            - uses: docker/setup-qemu-action@v4
+              with:
+                  platforms: arm64
+            - uses: docker/setup-buildx-action@v4
+            - name: Build amd64 and arm64
+              uses: docker/build-push-action@v7
+              with:
+                  context: phirepass-daemon-ha
+                  platforms: linux/amd64,linux/arm64
+                  push: false
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+            - name: Load amd64 for the smoke test
+              uses: docker/build-push-action@v7
+              with:
+                  context: phirepass-daemon-ha
+                  platforms: linux/amd64
+                  load: true
+                  tags: phirepass-ha:ci
+                  cache-from: type=gha
+            - name: Smoke test
+              run: |
+                  docker run --rm --entrypoint /bin/sh phirepass-ha:ci -c \
+                    'phirepass-agent --version && nginx -t && test -x /app/run.sh'
