@@ -26,9 +26,19 @@ sed -i 's/^UsePAM.*/UsePAM no/' /etc/ssh/sshd_config
 # Set root password to 'root'
 echo 'root:root' | chpasswd
 
-# Start SSH server in background
-echo "Starting SSH server on ${SSH_HOST}:${SSH_PORT}..."
-/usr/sbin/sshd -D &
+# The add-on runs on the host's network, so sshd listens on loopback only: the
+# agent reaches it locally, and the root login above never faces the LAN.
+# SSH_PORT moves it off 22 when another add-on (Terminal & SSH) holds that port.
+SSH_PORT="${SSH_PORT:-22}"
+echo "Starting SSH server on 127.0.0.1:${SSH_PORT}..."
+# As a daemon sshd forks before it binds, so its exit code says nothing about
+# the port: run it in the foreground and check a moment later that it lives.
+/usr/sbin/sshd -D -o ListenAddress=127.0.0.1 -p "${SSH_PORT}" &
+sshd_pid=$!
+sleep 1
+if ! kill -0 "${sshd_pid}" 2>/dev/null; then
+    echo "WARNING: sshd could not listen on 127.0.0.1:${SSH_PORT}; is another add-on using it? Set SSH_PORT to a free port."
+fi
 
 echo "Starting nginx on port 8081..."
 nginx -g "daemon off;" &
