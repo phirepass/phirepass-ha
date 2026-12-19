@@ -15,6 +15,7 @@ schema:
     SERVER_HOST: str?
     SERVER_PORT: int?
     PAT_TOKEN: password?
+    SSH_PORT: port?
 options:
     APP_MODE: production
     HOST: 0.0.0.0
@@ -22,6 +23,7 @@ options:
     SERVER_HOST: phirepass.local
     SERVER_PORT: 8080
     PAT_TOKEN: ""
+    SSH_PORT: 22
 required:
     - HOST
     - PORT
@@ -37,7 +39,11 @@ environment:
 #hassio_api: true
 #hassio_role: manager
 #homeassistant_api: true
-#host_network: true
+# On the host's network, so the agent sees the LAN for device discovery and
+# Wake-on-LAN. The add-on's own sshd and nginx listen on 127.0.0.1 only
+# (rootfs/app/run.sh, rootfs/etc/nginx/sites-available/default), so nothing
+# new is reachable from the LAN.
+host_network: true
 #uart: true
 #usb: true
 #gpio: true

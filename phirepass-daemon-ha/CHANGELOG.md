@@ -2,6 +2,12 @@
 
 All notable changes to this add-on are documented here.
 
+## Unreleased
+
+- Runs on the host's network, so the agent can find the devices on your LAN and wake them with Wake-on-LAN once you switch these on for the node in PhirePass (needs agent 0.1.387)
+- The add-on's SSH server and nginx page listen on 127.0.0.1 only, so running on the host's network exposes nothing new to the LAN
+- New `SSH_PORT` option (default 22) for when another add-on already uses port 22; the add-on log says so when the port is taken
+
 ## 1.2.7-377
 
 - Serves several HTTP services per node: a request for a named service reaches that service or fails, and never falls back to the first one
