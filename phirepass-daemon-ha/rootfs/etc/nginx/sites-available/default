@@ -1,6 +1,7 @@
 server {
-    listen 8081 default_server;
-    listen [::]:8081 default_server;
+    # Loopback only: the add-on runs on the host's network, and the agent
+    # reaches this page locally.
+    listen 127.0.0.1:8081 default_server;
 
     root /var/www/html;
     index index.html;

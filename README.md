@@ -9,22 +9,26 @@ PhirePass addon for Home Assistant integration.
 1. Add this repository to Home Assistant
 2. Navigate to Settings → Add-ons → Add-on Store
 3. Install PhirePass
-4. Configure the port if needed
+4. Set `PAT_TOKEN` to a token from your PhirePass dashboard
 5. Start the addon
 
 ## Configuration
 
-### Port
-- **Default**: 8080
-- **Type**: integer
-- **Description**: Web interface port
+| Option | Default | Description |
+|---|---|---|
+| `PAT_TOKEN` | empty | Token the agent signs in with on first start. |
+| `SERVER_HOST`, `SERVER_PORT` | `phirepass.local`, `8080` | The PhirePass server the agent connects to. |
+| `SSH_PORT` | `22` | Port of the add-on's own SSH server, on `127.0.0.1`. Change it if another add-on, such as Terminal & SSH, already uses 22, and point the node's SSH service in PhirePass at the new port. |
+
+## Network
+
+The add-on runs on the host's network (`host_network: true`), so its agent sees your LAN: device discovery lists the devices on it, and Wake-on-LAN can wake them. Both are off until you switch them on in the node's Features tab in PhirePass.
+
+Nothing new is reachable from the LAN. The add-on's SSH server and its nginx page listen on `127.0.0.1` only, and the agent only dials out to the server.
 
 ## Usage
 
-Once installed and running, access the PhirePass web interface at:
-```
-http://<your-home-assistant-ip>:8080
-```
+Once the agent has signed in, the Home Assistant host appears as a node in your PhirePass dashboard, where you can open its services.
 
 ## Support
 
