@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.2-392
+
+- Apps that keep their sign-in token in the `Authorization` header now work through PhirePass. Vaultwarden, Portainer and most single-page apps used to log in and then fail at once, because the agent dropped that header. A service with a username and password set in PhirePass still sends those instead
+
 ## 1.3.1-390
 
 - A local service that accepts a connection but never answers a WebSocket upgrade is given up on after 25 seconds with an "upstream did not answer" error, instead of holding the request for ever
