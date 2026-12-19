@@ -2,6 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.1-390
+
+- A local service that accepts a connection but never answers a WebSocket upgrade is given up on after 25 seconds with an "upstream did not answer" error, instead of holding the request for ever
+- `STATS_REFRESH_INTERVAL` is kept between 1 and 60 seconds; 0 used to stop the agent at start-up
+
 ## 1.3.0-387
 
 - Device discovery: the agent can list the devices on your LAN, with their names, addresses and makers, and whether each is online. Off until you switch it on for this node in PhirePass (node → Features)
