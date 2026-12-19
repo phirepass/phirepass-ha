@@ -2,10 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
-## Unreleased
+## 1.3.0-387
 
-- Runs on the host's network, so the agent can find the devices on your LAN and wake them with Wake-on-LAN once you switch these on for the node in PhirePass (needs agent 0.1.387)
-- The add-on's SSH server and nginx page listen on 127.0.0.1 only, so running on the host's network exposes nothing new to the LAN
+- Device discovery: the agent can list the devices on your LAN, with their names, addresses and makers, and whether each is online. Off until you switch it on for this node in PhirePass (node → Features)
+- Wake-on-LAN: the agent can wake a sleeping device on your LAN from PhirePass. A separate switch, also off until you turn it on
+- Runs on the host's network, which both features need. The add-on's SSH server and nginx page now listen on 127.0.0.1 only, so this exposes nothing new to the LAN
 - New `SSH_PORT` option (default 22) for when another add-on already uses port 22; the add-on log says so when the port is taken
 
 ## 1.2.7-377
