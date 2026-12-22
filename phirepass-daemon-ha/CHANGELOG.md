@@ -2,6 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.3-405
+
+- New `phirepass status` command: run in the add-on's terminal, it shows the agent's version and whether it is connected to the server
+- The agent's new `phirepass upgrade` command is for deb and rpm installs. Here it changes nothing and points to Update in Home Assistant, which is still how the add-on is upgraded
+
 ## 1.3.2-392
 
 - Apps that keep their sign-in token in the `Authorization` header now work through PhirePass. Vaultwarden, Portainer and most single-page apps used to log in and then fail at once, because the agent dropped that header. A service with a username and password set in PhirePass still sends those instead
