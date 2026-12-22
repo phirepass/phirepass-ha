@@ -53,6 +53,10 @@ jobs:
               with:
                   platforms: arm64
             - uses: docker/setup-buildx-action@v4
+              with:
+                  # As in our other self-hosted pipelines. On the default network the
+                  # builder can pick an IPv6 address it has no route to.
+                  driver-opts: network=host
             - name: Build amd64 and arm64
               uses: docker/build-push-action@v7
               with:
