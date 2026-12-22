@@ -7,6 +7,9 @@ name: Commit
 # A pull request from a branch in this repository is checked by the push run for
 # the same commit, so it is not run twice; the pull_request trigger exists for
 # forks, which push nowhere here.
+#
+# Pushes run on our own runners. Pull requests from forks stay on GitHub's,
+# because this repository is public.
 on:
     push:
         branches-ignore:
@@ -25,11 +28,13 @@ permissions:
 jobs:
     Checks:
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-        runs-on: ubuntu-latest
+        runs-on: ${{ github.event_name == 'push' && 'self-hosted' || 'ubuntu-latest' }}
         steps:
             - uses: actions/checkout@v7
             - name: Shellcheck
-              run: shellcheck -S warning phirepass-daemon-ha/rootfs/app/run.sh
+              # From its image, so the runner needs no shellcheck of its own. The script
+              # goes in on stdin, so no path has to be mounted.
+              run: docker run --rm -i koalaman/shellcheck:v0.11.0 -S warning - < phirepass-daemon-ha/rootfs/app/run.sh
             - name: Add-on metadata parses
               run: |
                   python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' \
@@ -40,7 +45,7 @@ jobs:
     # bumped tag that exists for amd64 only ("no match for platform in manifest").
     Image:
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-        runs-on: ubuntu-latest
+        runs-on: ${{ github.event_name == 'push' && 'self-hosted' || 'ubuntu-latest' }}
         needs: Checks
         steps:
             - uses: actions/checkout@v7
@@ -48,6 +53,10 @@ jobs:
               with:
                   platforms: arm64
             - uses: docker/setup-buildx-action@v4
+              with:
+                  # As in our other self-hosted pipelines. On the default network the
+                  # builder can pick an IPv6 address it has no route to.
+                  driver-opts: network=host
             - name: Build amd64 and arm64
               uses: docker/build-push-action@v7
               with:
@@ -62,9 +71,13 @@ jobs:
                   context: phirepass-daemon-ha
                   platforms: linux/amd64
                   load: true
-                  tags: phirepass-ha:ci
+                  # One tag per run, so runs at the same time stay apart.
+                  tags: phirepass-ha:ci-${{ github.run_id }}
                   cache-from: type=gha
             - name: Smoke test
               run: |
-                  docker run --rm --entrypoint /bin/sh phirepass-ha:ci -c \
+                  docker run --rm --entrypoint /bin/sh phirepass-ha:ci-${{ github.run_id }} -c \
                     'phirepass-agent --version && nginx -t && test -x /app/run.sh'
+            - name: Remove the smoke test image
+              if: always()
+              run: docker rmi phirepass-ha:ci-${{ github.run_id }} || true
