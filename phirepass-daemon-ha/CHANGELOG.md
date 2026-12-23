@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.6-418
+
+- Agent 0.1.418. What changed in the agent is for phones running PhireAgent: turning Share location off now has the server forget the phone's position. The add-on works as before
+
 ## 1.3.5-417
 
 - Agent 0.1.417. The agent now creates its control socket's folder when it is missing, and its own images log at `info`. The add-on already had both, so it works as before
