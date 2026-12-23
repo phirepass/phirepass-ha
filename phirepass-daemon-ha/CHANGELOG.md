@@ -2,6 +2,12 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.4-415
+
+- Agent 0.1.415. What changed in the agent since 0.1.405 is for phones running PhireAgent. The add-on works as before
+- `SERVER_HOST` and `SERVER_PORT` default to `api.phirepass.com` and `443`, so a new install needs only `PAT_TOKEN`. An installed add-on keeps the values it has
+- The PhirePass dashboard can now walk you through adding this add-on: Add → Home Assistant gives the repository, a token and the three options to set
+
 ## 1.3.3-405
 
 - New `phirepass status` command: run in the add-on's terminal, it shows the agent's version and whether it is connected to the server
