@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.7-419
+
+- Agent 0.1.419. The agent logs the frames it sends by their code only, never their contents. The other changes are on the server, so a phone running PhireAgent can be woken when PhirePass runs more than one server. The add-on works as before
+
 ## 1.3.6-418
 
 - Agent 0.1.418. What changed in the agent is for phones running PhireAgent: turning Share location off now has the server forget the phone's position. The add-on works as before
