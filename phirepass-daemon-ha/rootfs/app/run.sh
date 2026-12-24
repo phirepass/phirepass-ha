@@ -45,10 +45,33 @@ nginx -g "daemon off;" &
 
 echo "Running phirepass agent..."
 
+# The node's identity (its key and node id) lives in /data, which Home Assistant
+# keeps across restarts, updates and rebuilds. In the container's own layer it
+# was lost with each new container, and the box then came back as a new node.
+export XDG_DATA_HOME=/data
+identity=/data/agent/state.json
+old_identity=/root/.local/share/agent/state.json
+if [ ! -f "${identity}" ] && [ -f "${old_identity}" ]; then
+    mkdir -p /data/agent
+    cp -p "${old_identity}" "${identity}"
+    echo "Moved the node's identity to /data."
+fi
+
+# A refused login must not stop the add-on. PhirePass signs a token in on one
+# machine only, so a token in use elsewhere, an expired one or a typo is refused;
+# a box that is already signed in carries on with the identity it has.
 if [ -n "${PAT_TOKEN}" ]; then
-    echo "${PAT_TOKEN}" | /app/agent login --from-stdin
+    if ! echo "${PAT_TOKEN}" | /app/agent login --from-stdin; then
+        if [ -f "${identity}" ]; then
+            echo "WARNING: could not sign in with PAT_TOKEN (the reason is above). Starting with this box's saved identity."
+        else
+            echo "WARNING: could not sign in with PAT_TOKEN (the reason is above), and this box has never signed in. It stays offline until PAT_TOKEN holds a token that no other machine uses."
+        fi
+    fi
+elif [ -f "${identity}" ]; then
+    echo "PAT_TOKEN is empty; starting with this box's saved identity."
 else
-    echo "PAT_TOKEN is empty; please provide a token for agent to login."
+    echo "PAT_TOKEN is empty and this box has never signed in; please provide a token for the agent to log in."
 fi
 
 exec /app/agent start
