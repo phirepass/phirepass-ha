@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.10-425
+
+- Agent 0.1.425. A box with no saved identity says so plainly, no longer "stored node_id is nil". When its token is refused as in use by a machine that is really this box with its identity lost, the log says to unbind that machine in the dashboard and restart: it comes back as a new node
+
 ## 1.3.9-422
 
 - Agent 0.1.422. `phirepass status` names the token the box signed in with
