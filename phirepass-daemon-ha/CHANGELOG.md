@@ -2,6 +2,12 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.8-421
+
+- Agent 0.1.421. A token now signs in one machine only. `phirepass logout` signs the box out in PhirePass and frees its token; the log says why a login was refused
+- The box's PhirePass identity is now kept in `/data`, so it stays the same node after an update or a rebuild. Before, each new container could sign in as a new node
+- A refused `PAT_TOKEN` no longer stops the add-on. The log says why it was refused, and a box that is already signed in starts with the identity it has. This is needed before PhirePass signs each token in on one machine only, and it also keeps an expired token from taking the box offline
+
 ## 1.3.7-419
 
 - Agent 0.1.419. The agent logs the frames it sends by their code only, never their contents. The other changes are on the server, so a phone running PhireAgent can be woken when PhirePass runs more than one server. The add-on works as before
