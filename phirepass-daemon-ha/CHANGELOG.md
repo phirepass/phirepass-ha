@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.9-422
+
+- Agent 0.1.422. `phirepass status` names the token the box signed in with
+
 ## 1.3.8-421
 
 - Agent 0.1.421. A token now signs in one machine only. `phirepass logout` signs the box out in PhirePass and frees its token; the log says why a login was refused
