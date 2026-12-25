@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.11-426
+
+- Agent 0.1.426. Saving a file in the browser editor no longer risks leaving it empty when the connection drops or the disk fills. Deleting a folder with too many files is refused before anything is deleted. Connecting to an SSH server that never answers gives up after 20 seconds. A folder with thousands of files opens in parts, up to 100,000 entries
+
 ## 1.3.10-425
 
 - Agent 0.1.425. A box with no saved identity says so plainly, no longer "stored node_id is nil". When its token is refused as in use by a machine that is really this box with its identity lost, the log says to unbind that machine in the dashboard and restart: it comes back as a new node
