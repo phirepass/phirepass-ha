@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.12-428
+
+- Agent 0.1.428. The agent reports the result of its upgrades to the dashboard. Upgrades from the dashboard do not apply here: the add-on is upgraded through Home Assistant, and the dashboard says so.
+
 ## 1.3.11-426
 
 - Agent 0.1.426. Saving a file in the browser editor no longer risks leaving it empty when the connection drops or the disk fills. Deleting a folder with too many files is refused before anything is deleted. Connecting to an SSH server that never answers gives up after 20 seconds. A folder with thousands of files opens in parts, up to 100,000 entries
