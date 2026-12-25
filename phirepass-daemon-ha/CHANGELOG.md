@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.14-430
+
+- Agent 0.1.430. No change in behaviour: the agent's SSH test image moved to Alpine 3.25.
+
 ## 1.3.13-429
 
 - Agent 0.1.429. No change in behaviour: a test layout fix in the agent's source.
