@@ -8,8 +8,9 @@ name: Commit
 # the same commit, so it is not run twice; the pull_request trigger exists for
 # forks, which push nowhere here.
 #
-# Pushes run on our own runners. Pull requests from forks stay on GitHub's,
-# because this repository is public.
+# Everything runs on GitHub's runners. This repository is public, and our own
+# runners are where phirepass-rs signs releases, so nothing from here runs on
+# them (security audit PHPA-SEC-004).
 on:
     push:
         branches-ignore:
@@ -28,7 +29,7 @@ permissions:
 jobs:
     Checks:
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-        runs-on: ${{ github.event_name == 'push' && 'self-hosted' || 'ubuntu-latest' }}
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
             - name: Shellcheck
@@ -45,7 +46,7 @@ jobs:
     # bumped tag that exists for amd64 only ("no match for platform in manifest").
     Image:
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-        runs-on: ${{ github.event_name == 'push' && 'self-hosted' || 'ubuntu-latest' }}
+        runs-on: ubuntu-latest
         needs: Checks
         steps:
             - uses: actions/checkout@v7
@@ -53,10 +54,6 @@ jobs:
               with:
                   platforms: arm64
             - uses: docker/setup-buildx-action@v4
-              with:
-                  # As in our other self-hosted pipelines. On the default network the
-                  # builder can pick an IPv6 address it has no route to.
-                  driver-opts: network=host
             - name: Build amd64 and arm64
               uses: docker/build-push-action@v7
               with:
