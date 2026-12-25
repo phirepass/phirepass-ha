@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.13-429
+
+- Agent 0.1.429. No change in behaviour: a test layout fix in the agent's source.
+
 ## 1.3.12-428
 
 - Agent 0.1.428. The agent reports the result of its upgrades to the dashboard. Upgrades from the dashboard do not apply here: the add-on is upgraded through Home Assistant, and the dashboard says so.
