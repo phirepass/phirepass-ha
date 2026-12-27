@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.17-433
+
+- Agent 0.1.433. No change in behaviour: that release changed PhirePass's server only.
+
 ## 1.3.16-432
 
 - Agent 0.1.432. The dashboard can now show how far this box is from PhirePass, and the box can run Ping monitors: it pings an address, or times a connection to a port.
