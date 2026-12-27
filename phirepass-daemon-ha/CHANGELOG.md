@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.16-432
+
+- Agent 0.1.432. The dashboard can now show how far this box is from PhirePass, and the box can run Ping monitors: it pings an address, or times a connection to a port.
+
 ## 1.3.15-431
 
 - Agent 0.1.431. No change in behaviour. The add-on's name in Home Assistant, its sidebar title and its own page now say PhirePass, the correct spelling.
