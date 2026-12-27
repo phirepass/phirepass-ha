@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.15-431
+
+- Agent 0.1.431. No change in behaviour. The add-on's name in Home Assistant, its sidebar title and its own page now say PhirePass, the correct spelling.
+
 ## 1.3.14-430
 
 - Agent 0.1.430. No change in behaviour: the agent's SSH test image moved to Alpine 3.25.
