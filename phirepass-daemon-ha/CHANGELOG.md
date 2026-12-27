@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.18-436
+
+- Agent 0.1.436. When an SSH host key changes, or a remote desktop does not answer, the message no longer shows the service's address to people you share it with. The agent's log keeps it.
+
 ## 1.3.17-433
 
 - Agent 0.1.433. No change in behaviour: that release changed PhirePass's server only.
