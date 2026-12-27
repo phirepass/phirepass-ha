@@ -1,6 +1,6 @@
 name: PhirePass daemon
 description: PhirePass daemon addon for Home Assistant
-version: 1.3.17-433
+version: 1.3.18-436
 slug: phirepass-daemon-ha
 arch:
   - aarch64
