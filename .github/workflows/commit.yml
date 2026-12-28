@@ -45,7 +45,7 @@ jobs:
             - name: Add-on metadata parses
               run: |
                   python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' \
-                    repository.yaml phirepass-daemon-ha/config.yaml
+                    repository.yaml phirepass-daemon-ha/config.yaml phirepass-daemon-ha/translations/*.yaml
 
     # Boxes are amd64 or arm64 and download this image, so every FROM needs both.
     # Building both platforms is what catches a bumped tag that exists for amd64

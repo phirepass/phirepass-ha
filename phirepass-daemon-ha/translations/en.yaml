@@ -1,0 +1,10 @@
+# What Home Assistant shows beside the options in the Configuration tab.
+configuration:
+  SSH_PASSWORD:
+    name: SSH_PASSWORD
+    description: >-
+      The password for Terminal and Files. Sign in as root. If you leave it
+      empty, look in the add-on's Log tab: a new box makes its own password and
+      shows it there on every start. A box that had the add-on before this
+      option uses "root" until you set one. After a change, update the password
+      saved in your SSH and Files services in PhirePass.
