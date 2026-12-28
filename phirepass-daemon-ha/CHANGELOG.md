@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.26-447
+
+- Agent 0.1.447. No change in behaviour: these releases changed PhirePass's server and phone app only.
+
 ## 1.3.25-443
 
 - The add-on asks Home Assistant for fewer rights. It no longer gets direct access to the box's memory (`/dev/mem`), or the rights to administer the system, reach the hardware directly and set the clock. PhirePass never used them.
