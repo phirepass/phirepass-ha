@@ -7,9 +7,35 @@ if [ -f /data/options.json ]; then
     eval "$(jq -r 'to_entries | .[] | "export \(.key)=\(.value | @json)"' /data/options.json)"
 fi
 
-if [ ! -f /etc/ssh/ssh_host_rsa_key ]; then
+# This box's SSH host keys. The agent pins them and refuses SSH and Files when
+# they change, so they are made once and kept in /data, like the node's identity.
+host_keys=/data/ssh
+if [ -f "${host_keys}/ssh_host_ed25519_key" ]; then
+    cp -p "${host_keys}"/ssh_host_* /etc/ssh/
+else
     echo "Generating SSH host keys..."
     ssh-keygen -A
+    mkdir -p "${host_keys}"
+    chmod 700 "${host_keys}"
+    # The ed25519 key last: its presence says that the set is complete.
+    cp -p /etc/ssh/ssh_host_rsa_key* /etc/ssh/ssh_host_ecdsa_key* "${host_keys}/"
+    cp -p /etc/ssh/ssh_host_ed25519_key* "${host_keys}/"
+
+    # Up to 1.3.19 every add-on had the same keys, from its public base image.
+    # Forget the pins of those keys only, so the services that reach this sshd
+    # trust the new one on their next connection.
+    pins=/data/agent/known_hosts.json
+    if [ -f "${pins}" ]; then
+        if jq 'with_entries(select(.value.fingerprint | IN(
+            "SHA256:FzsshGgf7pe9sJjEluKDwY5d0aIDJFvPQHUPvog/dtk",
+            "SHA256:/u3553USHab/SFmNoUFShSdVNBMGXujv/ZGX3nDJF1I",
+            "SHA256:P0LrX2W0hOVTPmgELTA66h4bmfrC1yDQmrArhrmbJek") | not))' "${pins}" > "${pins}.new"; then
+            cat "${pins}.new" > "${pins}"
+        else
+            echo "WARNING: could not read ${pins}. If SSH or Files says the host key changed, edit and save that service."
+        fi
+        rm -f "${pins}.new"
+    fi
 fi
 
 # Configure SSH for password login

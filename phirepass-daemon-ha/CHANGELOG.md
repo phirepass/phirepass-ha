@@ -2,6 +2,12 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.20-438
+
+- A much smaller download: about 94 MB instead of 816 MB on amd64. The add-on no longer carries PhirePass's build tools (compilers, Rust, Go). The shell keeps btop, htop, curl, vim, less, sudo, git and jq.
+- Each box now has its own SSH host key, kept across restarts and updates. Before, every add-on had the same one. SSH and Files services to the add-on itself keep working without a change.
+- Agent 0.1.438, as before.
+
 ## 1.3.19-438
 
 - Agent 0.1.438. No change in behaviour: these releases changed PhirePass's server and phone app only.
