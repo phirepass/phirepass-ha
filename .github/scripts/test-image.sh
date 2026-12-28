@@ -15,6 +15,10 @@ cleanup() {
 trap cleanup EXIT
 fail() { echo "::error::$1"; exit 1; }
 inside() { docker exec "$name" bash -c "$1"; }
+# Whether the text on stdin has a match. It reads all of it, where `grep -q` stops
+# at the first one: whatever writes to the pipe can then fail, and pipefail makes
+# that "no match", now and then.
+has() { grep "$@" >/dev/null; }
 
 docker run --rm --entrypoint /bin/sh "$image" -c \
     'phirepass-agent --version && nginx -t && test -x /app/run.sh'
@@ -60,7 +64,8 @@ echo "ok  sign in over SSH with the box's own password, UTF-8"
 inside "$login echo hello > /tmp/a; echo 'put /tmp/a /tmp/b' | sftp -q $ssh_options -P 2222 root@127.0.0.1 >/dev/null; grep -q hello /tmp/b" ||
     fail "Files (SFTP) does not work."
 echo "ok  Files"
-inside 'grep -lz "^/app/agent" /proc/[0-9]*/cmdline >/dev/null 2>&1' || fail "The agent is not running."
+# -q, so that a process ending while grep looks is no error.
+inside 'grep -qz "^/app/agent" /proc/[0-9]*/cmdline 2>/dev/null' || fail "The agent is not running."
 echo "ok  the agent runs"
 
 # Home Assistant replaces the container on every update; /data stays.
@@ -70,7 +75,7 @@ start
     fail "The box's SSH host key changed when the container was replaced; the agent would refuse Terminal and Files."
 echo "ok  same SSH host key in a new container"
 accepts "$password" || fail "The box's own password changed when the container was replaced."
-docker logs "$name" 2>&1 | grep -qF "as root with: $password" || fail "The log does not show the box's own password after an update."
+docker logs "$name" 2>&1 | has -F "as root with: $password" || fail "The log does not show the box's own password after an update."
 echo "ok  same password in a new container, and its log shows it"
 
 # shellcheck disable=SC2016 # the shell must not touch these characters
@@ -79,8 +84,8 @@ options "$chosen"
 start
 accepts "$chosen" || fail "SSH_PASSWORD with special characters does not work."
 if accepts "$password"; then fail "The old password still works after SSH_PASSWORD was set."; fi
-if docker logs "$name" 2>&1 | grep -qF -e "$chosen" -e "$password"; then fail "A password is in the log although SSH_PASSWORD is set."; fi
-if inside 'tr "\0" "\n" < /proc/1/environ; cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n"' | grep -q '^SSH_PASSWORD='; then
+if docker logs "$name" 2>&1 | has -F -e "$chosen" -e "$password"; then fail "A password is in the log although SSH_PASSWORD is set."; fi
+if inside 'tr "\0" "\n" < /proc/1/environ; cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n"; true' | has '^SSH_PASSWORD='; then
     fail "SSH_PASSWORD is in the environment of a running program."
 fi
 echo "ok  SSH_PASSWORD, with special characters"
@@ -90,5 +95,5 @@ options
 docker run --rm -v "$name:/data" --entrypoint /bin/rm "$image" /data/ssh_password
 start
 accepts root || fail "An existing box without SSH_PASSWORD no longer accepts 'root'."
-docker logs "$name" 2>&1 | grep -q "WARNING: root signs in with the password 'root'" || fail "No warning about the password 'root'."
+docker logs "$name" 2>&1 | has "WARNING: root signs in with the password 'root'" || fail "No warning about the password 'root'."
 echo "ok  an existing box keeps 'root', with a warning"
