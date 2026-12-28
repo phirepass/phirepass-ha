@@ -2,6 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.22-438
+
+- Your box now downloads the add-on's finished image, about 100 MB, instead of building it. Updates are quicker, and every box runs exactly what was tested.
+- Agent 0.1.438, as before.
+
 ## 1.3.21-438
 
 - No change in behaviour. The add-on's image is now also published on Docker Hub, tested on both kinds of machine. A later version will download it instead of building it on your box.

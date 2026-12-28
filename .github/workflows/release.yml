@@ -113,12 +113,20 @@ jobs:
                   pattern: image-*
                   path: ${{ runner.temp }}/images
                   merge-multiple: true
+            # With skopeo, which compresses every layer. `docker load` and `docker push`
+            # upload them as they are in the file, uncompressed for one of the two
+            # runners: 293 MB for a box to download instead of 99.
             - name: Join the two images
               run: |
                   for arch in amd64 arm64; do
-                      zstd -dc "$RUNNER_TEMP/images/image-$arch.tar.zst" | docker load
-                      docker tag "phirepass-ha:$arch" "localhost:5000/phirepass-ha:$arch"
-                      docker push -q "localhost:5000/phirepass-ha:$arch"
+                      zstd -dq "$RUNNER_TEMP/images/image-$arch.tar.zst"
+                      skopeo copy -q --dest-tls-verify=false \
+                        "docker-archive:$RUNNER_TEMP/images/image-$arch.tar" \
+                        "docker://localhost:5000/phirepass-ha:$arch"
+                      size=$(skopeo inspect --raw --tls-verify=false "docker://localhost:5000/phirepass-ha:$arch" |
+                        jq '[.layers[].size] | add / 1000000 | round')
+                      echo "$arch: $size MB to download"
+                      [ "$size" -le 130 ] || { echo "::error::The $arch image is $size MB, over the limit of 130."; exit 1; }
                   done
             - name: Publish to Docker Hub
               env:

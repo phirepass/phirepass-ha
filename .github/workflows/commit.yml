@@ -47,9 +47,9 @@ jobs:
                   python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' \
                     repository.yaml phirepass-daemon-ha/config.yaml
 
-    # Home Assistant builds this image on the device, so aarch64 hosts need the
-    # arm64 variant of every FROM. Building both platforms is what catches a
-    # bumped tag that exists for amd64 only. Each is built and started on a
+    # Boxes are amd64 or arm64 and download this image, so every FROM needs both.
+    # Building both platforms is what catches a bumped tag that exists for amd64
+    # only. Nothing is published here; release.yml builds again from master. Each is built and started on a
     # machine of its own kind, so nothing is emulated and arm64 is run too, not
     # only built. No build cache: storing it took longer than building.
     Image:
