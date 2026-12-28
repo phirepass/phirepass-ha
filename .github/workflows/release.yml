@@ -1,0 +1,148 @@
+name: Release
+
+# Publishes the add-on's image to Docker Hub, on every merge to master that
+# brings a new version.
+#
+# To release: write the new version and what changed at the top of
+# phirepass-daemon-ha/CHANGELOG.md, and leave `version` in config.yaml alone.
+# Home Assistant offers an update as soon as config.yaml on master names a new
+# version, so this workflow raises it, last, once the image can be downloaded.
+#
+# Everything runs on GitHub's runners, because this repository is public
+# (security audit PHPA-SEC-004).
+on:
+    push:
+        branches:
+            - master
+
+# One release at a time, and never stopped halfway: that could leave an image
+# out that master does not know about. A later merge waits, then releases
+# master's newest commit.
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+env:
+    IMAGE: dimitrmok/phirepass-ha
+
+jobs:
+    Version:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+            release: ${{ steps.version.outputs.release }}
+            # Every job uses this commit, whatever is merged later.
+            commit: ${{ steps.commit.outputs.commit }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: master
+            - id: commit
+              run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            - id: version
+              run: .github/scripts/version.sh | tee -a "$GITHUB_OUTPUT"
+
+    # Built and tested on a machine of its own kind. The image goes to Publish as
+    # a file, so what is published is what was tested, and this job, which runs
+    # the image, never holds the Docker Hub login.
+    Image:
+        name: Image (${{ matrix.arch }})
+        needs: Version
+        if: needs.Version.outputs.release == 'true'
+        strategy:
+            matrix:
+                include:
+                    - { arch: amd64, hass: amd64, runner: ubuntu-latest }
+                    - { arch: arm64, hass: aarch64, runner: ubuntu-24.04-arm }
+        runs-on: ${{ matrix.runner }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.Version.outputs.commit }}
+            # Home Assistant reads the installed version and architecture from
+            # these labels. It adds them itself only when it builds the image.
+            - name: Build
+              run: |
+                  docker build --pull --platform linux/${{ matrix.arch }} \
+                    --provenance=false --sbom=false \
+                    --label io.hass.version=${{ needs.Version.outputs.version }} \
+                    --label io.hass.arch=${{ matrix.hass }} \
+                    --label io.hass.type=app \
+                    --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+                    --label org.opencontainers.image.revision=${{ needs.Version.outputs.commit }} \
+                    -t phirepass-ha:${{ matrix.arch }} phirepass-daemon-ha
+            - name: Test
+              run: .github/scripts/test-image.sh phirepass-ha:${{ matrix.arch }}
+            - name: Save the tested image
+              run: docker save phirepass-ha:${{ matrix.arch }} | zstd -q -T0 -o image-${{ matrix.arch }}.tar.zst
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: image-${{ matrix.arch }}
+                  path: image-${{ matrix.arch }}.tar.zst
+                  compression-level: 0
+                  retention-days: 1
+                  if-no-files-found: error
+
+    Publish:
+        needs: [Version, Image]
+        runs-on: ubuntu-latest
+        # Holds the Docker Hub login, and opens for master only.
+        environment: release
+        permissions:
+            contents: write
+        env:
+            VERSION: ${{ needs.Version.outputs.version }}
+        services:
+            # Where the two images become one, so that Docker Hub only ever sees
+            # the finished image.
+            registry:
+                image: registry:3
+                ports:
+                    - 5000:5000
+        steps:
+            # All of master's history: push-release.sh may have to merge.
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ needs.Version.outputs.commit }}
+                  fetch-depth: 0
+            - uses: actions/download-artifact@v8
+              with:
+                  pattern: image-*
+                  path: ${{ runner.temp }}/images
+                  merge-multiple: true
+            - name: Join the two images
+              run: |
+                  for arch in amd64 arm64; do
+                      zstd -dc "$RUNNER_TEMP/images/image-$arch.tar.zst" | docker load
+                      docker tag "phirepass-ha:$arch" "localhost:5000/phirepass-ha:$arch"
+                      docker push -q "localhost:5000/phirepass-ha:$arch"
+                  done
+            - name: Publish to Docker Hub
+              env:
+                  DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+                  DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+              run: |
+                  docker login -u "$DOCKERHUB_USERNAME" --password-stdin <<< "$DOCKERHUB_TOKEN"
+                  docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:latest" \
+                    localhost:5000/phirepass-ha:amd64 localhost:5000/phirepass-ha:arm64
+                  docker logout
+            # Without the login, as a box downloads it.
+            - name: Both architectures can be downloaded
+              run: |
+                  for arch in amd64 arm64; do
+                      docker pull -q --platform "linux/$arch" "$IMAGE:$VERSION"
+                      docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Image}}' |
+                        jq -e --arg arch "$arch" --arg version "$VERSION" \
+                          '.["linux/" + $arch].config.Labels["io.hass.version"] == $version' ||
+                        { echo "::error::$IMAGE:$VERSION has no proper $arch image"; exit 1; }
+                  done
+            - name: Offer it to Home Assistant
+              run: |
+                  git config user.name "GitHub Actions"
+                  git config user.email "github-actions@users.noreply.github.com"
+                  sed -i "s/^version: .*/version: $VERSION/" phirepass-daemon-ha/config.yaml
+                  git commit -m "Release $VERSION" phirepass-daemon-ha/config.yaml
+                  .github/scripts/push-release.sh
