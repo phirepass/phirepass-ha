@@ -46,6 +46,19 @@ jobs:
               run: |
                   python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' \
                     repository.yaml phirepass-daemon-ha/config.yaml phirepass-daemon-ha/translations/*.yaml
+            # Terminal signs in as root, so a right the add-on has is one its
+            # users have (PHPA-SEC-006). To add one, add it here too, with a reason
+            # in config.yaml.
+            - name: No more rights than the add-on uses
+              run: |
+                  python3 - <<'EOF'
+                  import sys, yaml
+                  config = yaml.safe_load(open("phirepass-daemon-ha/config.yaml"))
+                  extra = [f"privileged {right}" for right in set(config.get("privileged", [])) - {"NET_ADMIN", "SYS_NICE"}]
+                  extra += [key for key in ("devices", "full_access", "docker_api", "host_pid", "host_dbus", "kernel_modules") if config.get(key)]
+                  extra += ["apparmor off"] if config.get("apparmor") is False else []
+                  sys.exit(f"::error::The add-on asks for: {', '.join(extra)}" if extra else 0)
+                  EOF
 
     # Boxes are amd64 or arm64 and download this image, so every FROM needs both.
     # Building both platforms is what catches a bumped tag that exists for amd64
