@@ -19,7 +19,7 @@ PhirePass addon for Home Assistant integration.
 | `PAT_TOKEN` | empty | Token the agent signs in with on first start. |
 | `SERVER_HOST`, `SERVER_PORT` | `api.phirepass.com`, `443` | The PhirePass server the agent connects to. |
 | `SSH_PORT` | `22` | Port of the add-on's own SSH server, on `127.0.0.1`. Change it if another add-on, such as Terminal & SSH, already uses 22, and point the node's SSH service in PhirePass at the new port. |
-| `SSH_PASSWORD` | empty | Password for `root` on the add-on's SSH server. If it is empty, a new box makes its own and shows it once in the add-on's log. A box from before this option keeps `root`, so set one there. |
+| `SSH_PASSWORD` | empty | Password for `root` on the add-on's SSH server. If it is empty, a new box makes its own and shows it in the add-on's **Log** tab on every start. A box from before this option keeps `root`, so set one there. |
 
 ## Network
 

@@ -12,7 +12,6 @@ startup: services
 panel_icon: mdi:console
 panel_title: PhireAgent
 schema:
-    APP_MODE: match(dev|development|prod|production)?
     HOST: str?
     PORT: int?
     SERVER_HOST: str?
@@ -21,7 +20,6 @@ schema:
     SSH_PORT: port?
     SSH_PASSWORD: password?
 options:
-    APP_MODE: production
     HOST: 0.0.0.0
     PORT: 18080
     SERVER_HOST: api.phirepass.com

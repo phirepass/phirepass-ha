@@ -5,8 +5,9 @@ All notable changes to this add-on are documented here.
 ## 1.3.24-443
 
 - New option `SSH_PASSWORD`: the password that root signs in with over SSH and Files. After you set it, change the password saved in your SSH and Files services in PhirePass too.
-- If you leave it empty, a box that already has the add-on keeps the password `root`, and the log warns about it. A new box makes its own password and shows it once in the log.
+- If you leave it empty, a box that already has the add-on keeps the password `root`, and the log warns about it. A new box makes its own password and shows it in the add-on's Log tab on every start.
 - Options that contain `$`, a backtick or a backslash now arrive exactly as you typed them.
+- The option `APP_MODE` is gone. The add-on always runs in production mode, which was the default.
 - Agent 0.1.443, as before.
 
 ## 1.3.23-443

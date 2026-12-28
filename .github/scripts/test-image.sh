@@ -25,7 +25,7 @@ docker run --rm --entrypoint /bin/sh "$image" -c '! ls /etc/ssh/ssh_host_* 2>/de
 docker volume create "$name" >/dev/null
 # The box's options: its SSH_PASSWORD, or none.
 options() {
-    jq -n --arg password "${1:-}" '{APP_MODE: "production", SERVER_HOST: "127.0.0.1", SERVER_PORT: 443,
+    jq -n --arg password "${1:-}" '{SERVER_HOST: "127.0.0.1", SERVER_PORT: 443,
         PAT_TOKEN: "", SSH_PORT: 2222, SSH_PASSWORD: $password}' |
         docker run --rm -i -v "$name:/data" --entrypoint /bin/sh "$image" -c 'cat > /data/options.json'
 }
@@ -52,7 +52,7 @@ accepts() {
 options
 start
 echo "ok  SSH and the page answer"
-password=$(docker logs "$name" 2>&1 | sed -n 's/.*shown only once: //p')
+password=$(docker logs "$name" 2>&1 | sed -n 's/.*Sign in to Terminal and Files as root with: //p')
 [ "${#password}" = 16 ] || fail "A new box did not make a password of its own."
 if accepts root; then fail "A new box accepts the password 'root'."; fi
 accepts "$password" || fail "Signing in over SSH does not work, or the terminal is not UTF-8."
@@ -70,8 +70,8 @@ start
     fail "The box's SSH host key changed when the container was replaced; the agent would refuse Terminal and Files."
 echo "ok  same SSH host key in a new container"
 accepts "$password" || fail "The box's own password changed when the container was replaced."
-if docker logs "$name" 2>&1 | grep -qF "$password"; then fail "The box's own password is in the log again."; fi
-echo "ok  same password in a new container, and not in its log"
+docker logs "$name" 2>&1 | grep -qF "as root with: $password" || fail "The log does not show the box's own password after an update."
+echo "ok  same password in a new container, and its log shows it"
 
 # shellcheck disable=SC2016 # the shell must not touch these characters
 chosen='a$HOME `id` "b" \c'"'"'d:é#'
@@ -79,7 +79,7 @@ options "$chosen"
 start
 accepts "$chosen" || fail "SSH_PASSWORD with special characters does not work."
 if accepts "$password"; then fail "The old password still works after SSH_PASSWORD was set."; fi
-if docker logs "$name" 2>&1 | grep -qF "$chosen"; then fail "SSH_PASSWORD is in the log."; fi
+if docker logs "$name" 2>&1 | grep -qF -e "$chosen" -e "$password"; then fail "A password is in the log although SSH_PASSWORD is set."; fi
 if inside 'tr "\0" "\n" < /proc/1/environ; cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n"' | grep -q '^SSH_PASSWORD='; then
     fail "SSH_PASSWORD is in the environment of a running program."
 fi

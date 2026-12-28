@@ -17,16 +17,19 @@ if [ -n "${SSH_PASSWORD}" ]; then
     echo "SSH: root signs in with the password from SSH_PASSWORD."
 elif [ -f "${own_password}" ]; then
     root_password="$(cat "${own_password}")"
-    echo "SSH: root signs in with the password this box made on its first start. Set SSH_PASSWORD to choose your own."
 elif [ -d /data/ssh ] || [ -d /data/agent ]; then
     root_password=root
-    echo "WARNING: root signs in with the password 'root', which everyone knows. Set SSH_PASSWORD, and update the password saved in your SSH and Files services in PhirePass."
+    echo "WARNING: root signs in with the password 'root', which everyone knows. Set SSH_PASSWORD in the add-on's Configuration tab, and update the password saved in your SSH and Files services in PhirePass."
 else
     # No letters or digits that look alike: people type this one.
     root_password="$(tr -dc 'A-HJ-NP-Za-km-z2-9' < /dev/urandom | head -c 16)"
     (umask 077 && printf '%s' "${root_password}" > "${own_password}")
-    echo "SSH: root signs in with this password, shown only once: ${root_password}"
-    echo "SSH: set SSH_PASSWORD to choose your own."
+fi
+# On every start, because the log starts empty after an update and this is the
+# only place to find it. Only Home Assistant's administrators see the log.
+if [ -z "${SSH_PASSWORD}" ] && [ -f "${own_password}" ]; then
+    echo "SSH: this box made its own password. Sign in to Terminal and Files as root with: ${root_password}"
+    echo "SSH: to choose your own, set SSH_PASSWORD in the add-on's Configuration tab."
 fi
 # Not for the agent, which starts from here.
 unset SSH_PASSWORD
