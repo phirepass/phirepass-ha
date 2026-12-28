@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Starting phirepass agent addon..."
+echo "Starting PhireAgent..."
 
 if [ -f /data/options.json ]; then
     eval "$(jq -r 'to_entries | .[] | "export \(.key)=\(.value | @json)"' /data/options.json)"
@@ -69,7 +69,7 @@ fi
 echo "Starting nginx on port 8081..."
 nginx -g "daemon off;" &
 
-echo "Running phirepass agent..."
+echo "Running PhireAgent..."
 
 # The node's identity (its key and node id) lives in /data, which Home Assistant
 # keeps across restarts, updates and rebuilds. In the container's own layer it

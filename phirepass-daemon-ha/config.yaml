@@ -1,5 +1,5 @@
 name: PhirePass daemon
-description: PhirePass daemon addon for Home Assistant
+description: PhireAgent for Home Assistant
 version: 1.3.22-438
 slug: phirepass-daemon-ha
 # Downloaded from Docker Hub, with `version` as the tag. release.yml publishes

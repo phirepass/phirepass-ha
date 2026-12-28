@@ -5,6 +5,7 @@ All notable changes to this add-on are documented here.
 ## 1.3.23-443
 
 - Agent 0.1.443. No change in behaviour: these releases changed how PhirePass is built, tested and packaged.
+- The add-on's description and its log now say PhireAgent.
 
 ## 1.3.22-438
 
