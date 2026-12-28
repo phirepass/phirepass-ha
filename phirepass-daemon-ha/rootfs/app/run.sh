@@ -4,8 +4,32 @@ set -e
 echo "Starting PhireAgent..."
 
 if [ -f /data/options.json ]; then
-    eval "$(jq -r 'to_entries | .[] | "export \(.key)=\(.value | @json)"' /data/options.json)"
+    # @sh quotes for the shell: in a password, $ and ` are ordinary characters.
+    eval "$(jq -r 'to_entries | .[] | "export \(.key)=\(.value | tostring | @sh)"' /data/options.json)"
 fi
+
+# The password for root, the only account Terminal and Files can sign in with.
+# Decided before anything else is written to /data, which is how a new box is
+# told from one that had the add-on before SSH_PASSWORD existed.
+own_password=/data/ssh_password
+if [ -n "${SSH_PASSWORD}" ]; then
+    root_password="${SSH_PASSWORD}"
+    echo "SSH: root signs in with the password from SSH_PASSWORD."
+elif [ -f "${own_password}" ]; then
+    root_password="$(cat "${own_password}")"
+    echo "SSH: root signs in with the password this box made on its first start. Set SSH_PASSWORD to choose your own."
+elif [ -d /data/ssh ] || [ -d /data/agent ]; then
+    root_password=root
+    echo "WARNING: root signs in with the password 'root', which everyone knows. Set SSH_PASSWORD, and update the password saved in your SSH and Files services in PhirePass."
+else
+    # No letters or digits that look alike: people type this one.
+    root_password="$(tr -dc 'A-HJ-NP-Za-km-z2-9' < /dev/urandom | head -c 16)"
+    (umask 077 && printf '%s' "${root_password}" > "${own_password}")
+    echo "SSH: root signs in with this password, shown only once: ${root_password}"
+    echo "SSH: set SSH_PASSWORD to choose your own."
+fi
+# Not for the agent, which starts from here.
+unset SSH_PASSWORD
 
 # This box's SSH host keys. The agent pins them and refuses SSH and Files when
 # they change, so they are made once and kept in /data, like the node's identity.
@@ -49,8 +73,8 @@ sed -i 's/^PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_c
 sed -i 's/^#UsePAM.*/UsePAM no/' /etc/ssh/sshd_config
 sed -i 's/^UsePAM.*/UsePAM no/' /etc/ssh/sshd_config
 
-# Set root password to 'root'
-echo 'root:root' | chpasswd
+printf 'root:%s\n' "${root_password}" | chpasswd
+unset root_password
 
 # The add-on runs on the host's network, so sshd listens on loopback only: the
 # agent reaches it locally, and the root login above never faces the LAN.

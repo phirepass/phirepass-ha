@@ -23,8 +23,12 @@ docker run --rm --entrypoint /bin/sh "$image" -c '! ls /etc/ssh/ssh_host_* 2>/de
     fail "The image contains SSH host keys."
 
 docker volume create "$name" >/dev/null
-docker run --rm -i -v "$name:/data" --entrypoint /bin/sh "$image" -c 'cat > /data/options.json' \
-    <<<'{"APP_MODE":"production","SERVER_HOST":"127.0.0.1","SERVER_PORT":443,"PAT_TOKEN":"","SSH_PORT":2222}'
+# The box's options: its SSH_PASSWORD, or none.
+options() {
+    jq -n --arg password "${1:-}" '{APP_MODE: "production", SERVER_HOST: "127.0.0.1", SERVER_PORT: 443,
+        PAT_TOKEN: "", SSH_PORT: 2222, SSH_PASSWORD: $password}' |
+        docker run --rm -i -v "$name:/data" --entrypoint /bin/sh "$image" -c 'cat > /data/options.json'
+}
 
 start() {
     docker rm -f "$name" >/dev/null 2>&1 || true
@@ -37,14 +41,22 @@ start() {
 }
 host_key() { inside 'ssh-keyscan -t ed25519 -p 2222 127.0.0.1 2>/dev/null | cut -d" " -f2-'; }
 
+ssh_options='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o NumberOfPasswordPrompts=1'
+login='export SSH_ASKPASS=/tmp/askpass SSH_ASKPASS_REQUIRE=force;'
+# Whether root can sign in with this password.
+accepts() {
+    docker exec -i "$name" sh -c 'cat > /tmp/password; printf "#!/bin/sh\ncat /tmp/password\n" > /tmp/askpass; chmod +x /tmp/askpass' <<< "$1"
+    [ "$(inside "$login ssh -n $ssh_options -p 2222 root@127.0.0.1 'whoami; locale charmap'" 2>/dev/null | tr '\n' ' ')" = "root UTF-8 " ]
+}
+
+options
 start
 echo "ok  SSH and the page answer"
-ssh_options='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR'
-inside 'printf "#!/bin/sh\necho root\n" > /tmp/askpass; chmod +x /tmp/askpass'
-login='export SSH_ASKPASS=/tmp/askpass SSH_ASKPASS_REQUIRE=force;'
-[ "$(inside "$login ssh -n $ssh_options -p 2222 root@127.0.0.1 'whoami; locale charmap'" | tr '\n' ' ')" = "root UTF-8 " ] ||
-    fail "Signing in over SSH does not work, or the terminal is not UTF-8."
-echo "ok  sign in over SSH, UTF-8"
+password=$(docker logs "$name" 2>&1 | sed -n 's/.*shown only once: //p')
+[ "${#password}" = 16 ] || fail "A new box did not make a password of its own."
+if accepts root; then fail "A new box accepts the password 'root'."; fi
+accepts "$password" || fail "Signing in over SSH does not work, or the terminal is not UTF-8."
+echo "ok  sign in over SSH with the box's own password, UTF-8"
 inside "$login echo hello > /tmp/a; echo 'put /tmp/a /tmp/b' | sftp -q $ssh_options -P 2222 root@127.0.0.1 >/dev/null; grep -q hello /tmp/b" ||
     fail "Files (SFTP) does not work."
 echo "ok  Files"
@@ -57,3 +69,26 @@ start
 [ -n "$before" ] && [ "$before" = "$(host_key)" ] ||
     fail "The box's SSH host key changed when the container was replaced; the agent would refuse Terminal and Files."
 echo "ok  same SSH host key in a new container"
+accepts "$password" || fail "The box's own password changed when the container was replaced."
+if docker logs "$name" 2>&1 | grep -qF "$password"; then fail "The box's own password is in the log again."; fi
+echo "ok  same password in a new container, and not in its log"
+
+# shellcheck disable=SC2016 # the shell must not touch these characters
+chosen='a$HOME `id` "b" \c'"'"'d:é#'
+options "$chosen"
+start
+accepts "$chosen" || fail "SSH_PASSWORD with special characters does not work."
+if accepts "$password"; then fail "The old password still works after SSH_PASSWORD was set."; fi
+if docker logs "$name" 2>&1 | grep -qF "$chosen"; then fail "SSH_PASSWORD is in the log."; fi
+if inside 'tr "\0" "\n" < /proc/1/environ; cat /proc/[0-9]*/environ 2>/dev/null | tr "\0" "\n"' | grep -q '^SSH_PASSWORD='; then
+    fail "SSH_PASSWORD is in the environment of a running program."
+fi
+echo "ok  SSH_PASSWORD, with special characters"
+
+# A box that had the add-on before SSH_PASSWORD existed.
+options
+docker run --rm -v "$name:/data" --entrypoint /bin/rm "$image" /data/ssh_password
+start
+accepts root || fail "An existing box without SSH_PASSWORD no longer accepts 'root'."
+docker logs "$name" 2>&1 | grep -q "WARNING: root signs in with the password 'root'" || fail "No warning about the password 'root'."
+echo "ok  an existing box keeps 'root', with a warning"

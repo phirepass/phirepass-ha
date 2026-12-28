@@ -19,6 +19,7 @@ schema:
     SERVER_PORT: int?
     PAT_TOKEN: password?
     SSH_PORT: port?
+    SSH_PASSWORD: password?
 options:
     APP_MODE: production
     HOST: 0.0.0.0
@@ -27,6 +28,7 @@ options:
     SERVER_PORT: 443
     PAT_TOKEN: ""
     SSH_PORT: 22
+    SSH_PASSWORD: ""
 required:
     - HOST
     - PORT
