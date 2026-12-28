@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.23-443
+
+- Agent 0.1.443. No change in behaviour: these releases changed how PhirePass is built, tested and packaged.
+
 ## 1.3.22-438
 
 - Your box now downloads the add-on's finished image, about 100 MB, instead of building it. Updates are quicker, and every box runs exactly what was tested.
