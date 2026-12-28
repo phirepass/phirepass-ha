@@ -8,7 +8,7 @@ PhirePass addon for Home Assistant integration.
 
 1. Add this repository to Home Assistant
 2. Navigate to Settings → Add-ons → Add-on Store
-3. Install PhirePass
+3. Install PhireAgent
 4. Set `PAT_TOKEN` to a token from your PhirePass dashboard
 5. Start the addon
 
