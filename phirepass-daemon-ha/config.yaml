@@ -1,6 +1,6 @@
 name: PhireAgent
 description: PhireAgent for Home Assistant
-version: 1.3.26-447
+version: 1.3.27-452
 slug: phirepass-daemon-ha
 # Downloaded from Docker Hub, with `version` as the tag. release.yml publishes
 # the image and then raises `version`; do not raise it by hand.
