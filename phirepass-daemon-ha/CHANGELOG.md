@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.28-453
+
+- Agent 0.1.453. No change in behaviour: this release changed PhirePass's server and its alerts only.
+
 ## 1.3.27-452
 
 - Agent 0.1.452. No change in behaviour: these releases changed PhirePass's server and phone app, and a detail of the agent's own upgrade command, which the add-on does not use.
