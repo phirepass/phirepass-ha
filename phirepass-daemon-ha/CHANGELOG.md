@@ -2,6 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.29-454
+
+- Reach your own WireGuard server through PhirePass, without opening a port on your router. It can be one on your home network, or a WireGuard add-on on this box. Add it with the VPN icon in the PhirePass dashboard.
+- Agent 0.1.454.
+
 ## 1.3.28-453
 
 - Agent 0.1.453. No change in behaviour: this release changed PhirePass's server and its alerts only.
