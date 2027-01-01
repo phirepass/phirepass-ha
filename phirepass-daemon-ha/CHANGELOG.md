@@ -2,7 +2,7 @@
 
 All notable changes to this add-on are documented here.
 
-## 1.3.31-460
+## 1.3.32-460
 
 - Agent 0.1.460. Dependency updates
 
