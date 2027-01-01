@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.30-455
+
+- Agent 0.1.455. No change in behaviour on this box: adding a phone to a VPN without a command works on Linux machines with the .deb or .rpm agent.
+
 ## 1.3.29-454
 
 - Reach your own WireGuard server through PhirePass, without opening a port on your router. It can be one on your home network, or a WireGuard add-on on this box. Add it with the VPN icon in the PhirePass dashboard.
