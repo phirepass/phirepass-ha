@@ -8,6 +8,7 @@ FROM debian:trixie-slim AS base
 # terminal UTF-8. The rest is for people who open a shell in the add-on.
 # The SSH host keys the package makes are removed: run.sh gives each box its own.
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
         nginx openssh-server openssh-sftp-server jq ca-certificates locales \
         btop htop curl vim-tiny less sudo git && \
