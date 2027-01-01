@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.31-456
+
+- Agent 0.1.456. No change in behaviour on this box: removing a VPN phone that never connected works on Linux machines with the .deb or .rpm agent.
+
 ## 1.3.30-455
 
 - Agent 0.1.455. No change in behaviour on this box: adding a phone to a VPN without a command works on Linux machines with the .deb or .rpm agent.
