@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM dimitrmok/phirepass-agent:0.1.462 AS binary
+FROM dimitrmok/phirepass-agent:0.1.467 AS binary
 
 FROM debian:trixie-slim AS base
 
