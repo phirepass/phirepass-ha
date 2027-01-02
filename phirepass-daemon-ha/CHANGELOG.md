@@ -2,6 +2,12 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.37-467
+
+- Security: an SSH server that a service points to can no longer fill the agent's memory, or change its host key in the middle of a session.
+- When this box changes networks, it is back in the dashboard within seconds.
+- Agent 0.1.467.
+
 ## 1.3.36-462
 
 - Agent 0.1.462. No change in behaviour on this box: seeing, naming and removing the devices of a VPN works on Linux machines with the .deb or .rpm agent.
