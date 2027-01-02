@@ -2,6 +2,11 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.35-460
+
+- Agent 0.1.460: dependency updates only, no change in behaviour.
+- Versions 1.3.32 to 1.3.34 were never published, so updating to them failed. This version replaces them.
+
 ## 1.3.34-460
 
 - Bump version
