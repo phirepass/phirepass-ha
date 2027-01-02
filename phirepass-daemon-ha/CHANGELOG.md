@@ -2,6 +2,10 @@
 
 All notable changes to this add-on are documented here.
 
+## 1.3.36-462
+
+- Agent 0.1.462. No change in behaviour on this box: seeing, naming and removing the devices of a VPN works on Linux machines with the .deb or .rpm agent.
+
 ## 1.3.35-460
 
 - Agent 0.1.460: dependency updates only, no change in behaviour.
